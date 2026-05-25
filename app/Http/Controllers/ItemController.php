@@ -1,110 +1,82 @@
 <?php
+
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreItemRequest;
+use App\Http\Requests\UpdateItemRequest;
+use App\service\ItemService;
 use App\Models\Item;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class ItemController extends Controller
 {
-    public function index(): JsonResponse
-    {
-        $items = Item::with('category')->get();
+    protected ItemService $svc;
 
+    public function __construct(ItemService $svc)
+    {
+        $this->svc = $svc;
+    }
+
+    public function index()
+    {
         return response()->json([
-            'success' => true,
-            'message' => 'Items retrieved successfully',
-            'data' => $items,
+            'status' => 'success',
+            'data' => $this->svc->all(),
+            'message' => 'Berhasil menarik semua data Item'
         ]);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreItemRequest $req)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'price' => 'required|numeric|min:0',
-            'stock' => 'required|integer|min:0',
-            'category_id' => 'required|exists:categories,id',
-        ]);
-
-        $item = Item::create($validated);
-        $item->load('category');
+        $item = $this->svc->create($req->validated());
 
         return response()->json([
-            'success' => true,
-            'message' => 'Item created successfully',
+            
+            'status' => 'success',
             'data' => $item,
+            'message' => 'Item berhasil dibuat'
         ], 201);
     }
 
-    public function show(string $id): JsonResponse
+    public function show($id)
     {
-        $item = Item::with('category')->find($id);
+        try {
+            $item = $this->svc->find($id);
 
-        if (!$item) {
             return response()->json([
-                'success' => false,
-                'message' => 'Item not found',
+                'status' => 'success',
+                'data' => $item,
+                'message' => 'Berhasil menarik satu data Item'
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
                 'data' => null,
+                'message' => $e->getMessage()
             ], 404);
         }
+    }
+
+    public function update(UpdateItemRequest $req, $id)
+    {
+        $item = $this->svc->update($id, $req->validated());
 
         return response()->json([
-            'success' => true,
-            'message' => 'Item retrieved successfully',
+            'status' => 'success',
             'data' => $item,
+            'message' => 'Item berhasil diperbarui'
         ]);
     }
 
-    public function update(Request $request, string $id): JsonResponse
+    public function destroy($id)
     {
-        $item = Item::find($id);
-
-        if (!$item) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Item not found',
-                'data' => null,
-            ], 404);
-        }
-
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'price' => 'required|numeric|min:0',
-            'stock' => 'required|integer|min:0',
-            'category_id' => 'required|exists:categories,id',
-        ]);
-
-        $item->update($validated);
-        $item->load('category');
+        $this->svc->delete($id);
 
         return response()->json([
-            'success' => true,
-            'message' => 'Item updated successfully',
-            'data' => $item,
-        ]);
-    }
-
-    public function destroy(string $id): JsonResponse
-    {
-        $item = Item::find($id);
-
-        if (!$item) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Item not found',
-                'data' => null,
-            ], 404);
-        }
-
-        $item->delete();
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Item deleted successfully',
+            'status' => 'success',
             'data' => null,
-        ]);
+            'message' => 'Item berhasil dihapus'
+        ], 204);
     }
 }

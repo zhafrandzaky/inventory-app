@@ -2,102 +2,80 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreCategoryRequest;
+use App\Http\Requests\UpdateCategoryRequest;
+use App\service\CategoryService;
 use App\Models\Category;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class CategoryController extends Controller
 {
-    public function index(): JsonResponse
-    {
-        $categories = Category::all();
+    protected CategoryService $svc;
 
+    public function __construct(CategoryService $svc)
+    {
+        $this->svc = $svc;
+    }
+
+    public function index()
+    {
         return response()->json([
-            'success' => true,
-            'message' => 'Categories retrieved successfully',
-            'data' => $categories,
+            'status' => 'success',
+            'data' => $this->svc->all(),
+            'message' => 'Berhasil menarik semua data Kategori'
         ]);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreCategoryRequest $req)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-        ]);
-
-        $category = Category::create($validated);
+        $cat = $this->svc->create($req->validated());
 
         return response()->json([
-            'success' => true,
-            'message' => 'Category created successfully',
-            'data' => $category,
+            'status' => 'success',
+            'data' => $cat,
+            'message' => 'Kategori berhasil dibuat'
         ], 201);
     }
 
-    public function show(string $id): JsonResponse
+    public function show($id)
     {
-        $category = Category::find($id);
+        try {
+            $cat = $this->svc->find($id);
 
-        if (!$category) {
             return response()->json([
-                'success' => false,
-                'message' => 'Category not found',
+                'status' => 'success',
+                'data' => $cat,
+                'message' => 'Berhasil menarik satu data kategori'
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
                 'data' => null,
+                'message' => $e->getMessage()
             ], 404);
         }
+    }
+
+    public function update(UpdateCategoryRequest $req, $id)
+    {
+        $cat = $this->svc->update($id, $req->validated());
 
         return response()->json([
-            'success' => true,
-            'message' => 'Category retrieved successfully',
-            'data' => $category,
+            'status' => 'success',
+            'data' => $cat,
+            'message' => 'Kategori berhasil diperbarui'
         ]);
     }
 
-    public function update(Request $request, string $id): JsonResponse
+    public function destroy($id)
     {
-        $category = Category::find($id);
-
-        if (!$category) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Category not found',
-                'data' => null,
-            ], 404);
-        }
-
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-        ]);
-
-        $category->update($validated);
+        $this->svc->delete($id);
 
         return response()->json([
-            'success' => true,
-            'message' => 'Category updated successfully',
-            'data' => $category,
-        ]);
-    }
-
-    public function destroy(string $id): JsonResponse
-    {
-        $category = Category::find($id);
-
-        if (!$category) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Category not found',
-                'data' => null,
-            ], 404);
-        }
-
-        $category->delete();
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Category deleted successfully',
+            'status' => 'success',
             'data' => null,
-        ]);
+            'message' => 'Kategori berhasil dihapus'
+        ], 204);
     }
 }
