@@ -5,9 +5,6 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreItemRequest;
 use App\Http\Requests\UpdateItemRequest;
 use App\service\ItemService;
-use App\Models\Item;
-use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class ItemController extends Controller
 {
@@ -21,9 +18,9 @@ class ItemController extends Controller
     public function index()
     {
         return response()->json([
-            'status' => 'success',
-            'data' => $this->svc->all(),
-            'message' => 'Berhasil menarik semua data Item'
+            'status'  => 'success',
+            'data'    => $this->svc->all(),
+            'message' => 'Berhasil menarik semua data Item',
         ]);
     }
 
@@ -32,10 +29,9 @@ class ItemController extends Controller
         $item = $this->svc->create($req->validated());
 
         return response()->json([
-            
-            'status' => 'success',
-            'data' => $item,
-            'message' => 'Item berhasil dibuat'
+            'status'  => 'success',
+            'data'    => $item,
+            'message' => 'Item berhasil dibuat',
         ], 201);
     }
 
@@ -45,15 +41,15 @@ class ItemController extends Controller
             $item = $this->svc->find($id);
 
             return response()->json([
-                'status' => 'success',
-                'data' => $item,
-                'message' => 'Berhasil menarik satu data Item'
+                'status'  => 'success',
+                'data'    => $item,
+                'message' => 'Berhasil menarik satu data Item',
             ]);
         } catch (\Exception $e) {
             return response()->json([
-                'status' => 'error',
-                'data' => null,
-                'message' => $e->getMessage()
+                'status'  => 'error',
+                'data'    => null,
+                'message' => $e->getMessage(),
             ], 404);
         }
     }
@@ -63,9 +59,9 @@ class ItemController extends Controller
         $item = $this->svc->update($id, $req->validated());
 
         return response()->json([
-            'status' => 'success',
-            'data' => $item,
-            'message' => 'Item berhasil diperbarui'
+            'status'  => 'success',
+            'data'    => $item,
+            'message' => 'Item berhasil diperbarui',
         ]);
     }
 
@@ -74,9 +70,9 @@ class ItemController extends Controller
         $this->svc->delete($id);
 
         return response()->json([
-            'status' => 'success',
-            'data' => null,
-            'message' => 'Item berhasil dihapus'
+            'status'  => 'success',
+            'data'    => null,
+            'message' => 'Item berhasil dihapus',
         ], 204);
     }
 }

@@ -5,9 +5,6 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreCategoryRequest;
 use App\Http\Requests\UpdateCategoryRequest;
 use App\service\CategoryService;
-use App\Models\Category;
-use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class CategoryController extends Controller
 {
@@ -21,9 +18,9 @@ class CategoryController extends Controller
     public function index()
     {
         return response()->json([
-            'status' => 'success',
-            'data' => $this->svc->all(),
-            'message' => 'Berhasil menarik semua data Kategori'
+            'status'  => 'success',
+            'data'    => $this->svc->all(),
+            'message' => 'Berhasil menarik semua data Kategori',
         ]);
     }
 
@@ -32,9 +29,9 @@ class CategoryController extends Controller
         $cat = $this->svc->create($req->validated());
 
         return response()->json([
-            'status' => 'success',
-            'data' => $cat,
-            'message' => 'Kategori berhasil dibuat'
+            'status'  => 'success',
+            'data'    => $cat,
+            'message' => 'Kategori berhasil dibuat',
         ], 201);
     }
 
@@ -44,15 +41,15 @@ class CategoryController extends Controller
             $cat = $this->svc->find($id);
 
             return response()->json([
-                'status' => 'success',
-                'data' => $cat,
-                'message' => 'Berhasil menarik satu data kategori'
+                'status'  => 'success',
+                'data'    => $cat,
+                'message' => 'Berhasil menarik satu data kategori',
             ]);
         } catch (\Exception $e) {
             return response()->json([
-                'status' => 'error',
-                'data' => null,
-                'message' => $e->getMessage()
+                'status'  => 'error',
+                'data'    => null,
+                'message' => $e->getMessage(),
             ], 404);
         }
     }
@@ -62,9 +59,9 @@ class CategoryController extends Controller
         $cat = $this->svc->update($id, $req->validated());
 
         return response()->json([
-            'status' => 'success',
-            'data' => $cat,
-            'message' => 'Kategori berhasil diperbarui'
+            'status'  => 'success',
+            'data'    => $cat,
+            'message' => 'Kategori berhasil diperbarui',
         ]);
     }
 
@@ -73,9 +70,9 @@ class CategoryController extends Controller
         $this->svc->delete($id);
 
         return response()->json([
-            'status' => 'success',
-            'data' => null,
-            'message' => 'Kategori berhasil dihapus'
+            'status'  => 'success',
+            'data'    => null,
+            'message' => 'Kategori berhasil dihapus',
         ], 204);
     }
 }

@@ -13,7 +13,6 @@ class UpdateCategoryRequest extends FormRequest
 
     public function rules(): array
     {
-        // Mendapatkan ID Kategori dari rute URL agar validasi 'unique' mengabaikan ID kategori ini sendiri
         $id = $this->route('category')?->id ?? $this->route('category');
 
         return [
