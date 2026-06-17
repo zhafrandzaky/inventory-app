@@ -7,9 +7,15 @@ use Illuminate\Database\Eloquent\Collection;
 
 class ItemService
 {
-    public function all(): Collection
+    public function all(?int $categoryId = null): Collection
     {
-        return Item::with('category')->get();
+        $query = Item::with('category');
+
+        if ($categoryId !== null) {
+            $query->where('category_id', $categoryId);
+        }
+
+        return $query->get();
     }
 
     public function find(int $id): Item
