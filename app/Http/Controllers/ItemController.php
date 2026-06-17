@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\BaseController;
 use App\Http\Requests\StoreItemRequest;
 use App\Http\Requests\UpdateItemRequest;
 use App\service\ItemService;
+use Illuminate\Http\Request;
 
 class ItemController extends BaseController
 {
@@ -16,9 +17,11 @@ class ItemController extends BaseController
         $this->svc = $svc;
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        return $this->success($this->svc->all(), 'Berhasil menarik semua data Item');
+        $categoryId = $request->query('category_id');
+
+        return $this->success($this->svc->all($categoryId ? (int) $categoryId : null), 'Berhasil menarik semua data Item');
     }
 
     public function store(StoreItemRequest $req)

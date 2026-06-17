@@ -77,6 +77,15 @@ Response error shape:
 | PUT | /items/{id} | user/admin | `{ name?, stock?, price?, category_id? }` |
 | DELETE | /items/{id} | **admin only** | — |
 
+> **Query filter — `GET /items`**
+>
+> | Param | Required | Description |
+> |-------|----------|-------------|
+> | `category_id` | No | Filter items by category. Omit to return all items. |
+>
+> - Omitting `category_id` returns all items.
+> - A valid `category_id` with no matching items returns **200 OK** with an empty `data` array (`"data": []`), **not** 404.
+
 ---
 
 ## HTTP Status Codes
