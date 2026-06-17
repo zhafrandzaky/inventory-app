@@ -26,6 +26,7 @@ class UpdateItemRequest extends FormRequest
     {
         return [
             'name' => 'sometimes|required|string|max:255',
+            'description' => 'sometimes|required|string',
             'stock' => 'sometimes|required|integer|min:0',
             'price' => 'sometimes|required|numeric|min:0',
             'category_id' => 'sometimes|required|exists:categories,id',
