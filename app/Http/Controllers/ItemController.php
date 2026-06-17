@@ -17,6 +17,11 @@ class ItemController extends BaseController
         $this->svc = $svc;
     }
 
+    /**
+     * Return all items, optionally filtered by the category_id query parameter.
+     * When category_id is omitted or null, every item is returned.
+     * A valid category_id with no matching items yields an empty collection (200 OK, not 404).
+     */
     public function index(Request $request)
     {
         $categoryId = $request->query('category_id');
