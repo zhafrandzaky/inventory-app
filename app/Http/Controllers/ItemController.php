@@ -24,16 +24,19 @@ class ItemController extends BaseController
      */
     public function index(Request $request)
     {
-        $categoryId = $request->query('category_id');
+        $categoryId = $request->query("category_id");
 
-        return $this->success($this->svc->all($categoryId ? (int) $categoryId : null), 'Berhasil menarik semua data Item');
+        return $this->success(
+            $this->svc->all($categoryId ? (int) $categoryId : null),
+            "Berhasil menarik semua data Item",
+        );
     }
 
     public function store(StoreItemRequest $req)
     {
         $item = $this->svc->create($req->validated());
 
-        return $this->success($item, 'Item berhasil dibuat', 201);
+        return $this->success($item, "Item berhasil dibuat", 201);
     }
 
     public function show($id)
@@ -41,7 +44,7 @@ class ItemController extends BaseController
         try {
             $item = $this->svc->find($id);
 
-            return $this->success($item, 'Berhasil menarik satu data Item');
+            return $this->success($item, "Berhasil menarik satu data Item");
         } catch (\Exception $e) {
             return $this->error($e->getMessage(), 404);
         }
@@ -51,13 +54,13 @@ class ItemController extends BaseController
     {
         $item = $this->svc->update($id, $req->validated());
 
-        return $this->success($item, 'Item berhasil diperbarui');
+        return $this->success($item, "Item berhasil diperbarui");
     }
 
     public function destroy($id)
     {
         $this->svc->delete($id);
 
-        return $this->success(null, 'Item berhasil dihapus', 204);
+        return $this->success(null, "Item berhasil dihapus", 204);
     }
 }
